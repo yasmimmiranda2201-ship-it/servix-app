@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<title>SERVIX — App Protótipo</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --pu: #7B2FFF;
+  --pu2: #5A1FCC;
+  --pu3: #EDE8FF;
+  --pu-soft: #F4F0FF;
+  --pu-mid: #7B2FFF;
+  --ng: #00C46A;
+  --ng2: #00A855;
+  --ng-soft: #E6FFF4;
+  --ng-dark: #005C35;
+  --dark: #ffffff;
+  --dark2: #F7F5FF;
+  --dark3: #EDE8FF;
+  --card: #ffffff;
+  --card2: #F4F0FF;
+  --border: rgba(123,47,255,0.18);
+  --border2: rgba(0,196,106,0.25);
+  --text: #1A0A3D;
+  --text2: #5A4880;
+  --text3: #9585B8;
+  --white: #ffffff;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #F0EBFF;
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(ellipse 60% 50% at 20% 20%, rgba(123,47,255,0.08) 0%, transparent 70%),
+              radial-gradient(ellipse 50% 40% at 80% 80%, rgba(0,196,106,0.07) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+/* iOS Safari full-height fix */
+@supports (-webkit-touch-callout: none) {
+  body {
+    min-height: -webkit-fill-available;
+    padding: 1rem 0.5rem;
+  }
+  .phone {
+    width: 100% !important;
+    max-width: 390px !important;
+    min-height: 100svh !important;
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .notch { display: none !important; }
+  .phone-wrap { width: 100%; }
+  .hdr-grad, .hdr-s { padding-top: env(safe-area-inset-top, 44px) !important; padding-top: max(44px, env(safe-area-inset-top)) !important; }
+  .nav { padding-bottom: env(safe-area-inset-bottom, 20px) !important; padding-bottom: max(20px, env(safe-area-inset-bottom)) !important; }
+  .content { -webkit-overflow-scrolling: touch; }
+  input, select, textarea { font-size: 16px !important; }
+}
+
+/* PHONE FRAME */
+.phone-wrap { position: relative; }
+.phone {
+  width: 390px;
+  min-height: 844px;
+  min-height: -webkit-fill-available;
+  background: #fff;
+  border-radius: 50px;
+  border: 1.5px solid rgba(123,47,255,0.2);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 48px rgba(123,47,255,0.15), 0 2px 12px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.9);
+}
+.notch {
+  width: 120px; height: 34px;
+  background: #fff;
+  border-radius: 0 0 20px 20px;
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  z-index: 100;
+  border: 1.5px solid rgba(123,47,255,0.15);
+  border-top: none;
+}
+
+/* SCREENS */
+.screen { display: none; -webkit-flex-direction: column; flex-direction: column; -webkit-flex: 1; flex: 1; -webkit-animation: fadeUp .22s ease; animation: fadeUp .22s ease; }
+.screen.active { display: -webkit-flex; display: flex; -webkit-flex: 1; flex: 1; }
+@-webkit-keyframes fadeUp { from { opacity: 0; -webkit-transform: translateY(10px); transform: translateY(10px); } to { opacity: 1; -webkit-transform: none; transform: none; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* COMPONENTS */
+.hdr-grad {
+  padding: 52px 24px 22px;
+  background: linear-gradient(160deg, #5A1FCC 0%, #7B2FFF 60%, #9B5FFF 100%);
+  border-bottom: 1px solid rgba(123,47,255,0.15);
+  position: relative;
+}
+.hdr-grad::after {
+  content: '';
+  position: absolute; bottom: -1px; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(123,47,255,0.4), transparent);
+}
+.hdr-row { display: flex; align-items: center; gap: 12px; }
+.hdr-s { padding: 48px 20px 16px; background: linear-gradient(160deg,#5A1FCC,#7B2FFF); display: flex; align-items: center; gap: 12px; }
+.back-btn {
+  width: 36px; height: 36px;
+  background: rgba(255,255,255,0.25);
+  border: 1px solid rgba(255,255,255,0.4);
+  border-radius: 12px;
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center;
+  -webkit-flex-shrink: 0; flex-shrink: 0;
+  font-family: 'DM Sans', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.hdr-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; color: #fff; }
+.hdr-sub { font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 2px; }
+
+.content { -webkit-flex: 1; flex: 1; padding: 20px; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; gap: 14px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.content::-webkit-scrollbar { width: 3px; }
+.content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.label { font-size: 12px; color: var(--text2); margin-bottom: 6px; display: block; letter-spacing: .5px; font-weight: 500; text-transform: uppercase; }
+.inp {
+  width: 100%;
+  border: 1.5px solid rgba(123,47,255,0.2);
+  border-radius: 14px;
+  padding: 13px 16px;
+  font-size: 16px;
+  background: #F9F7FF;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  outline: none;
+  -webkit-transition: border-color .15s, box-shadow .15s;
+  transition: border-color .15s, box-shadow .15s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.inp:focus { border-color: var(--pu); box-shadow: 0 0 0 3px rgba(123,47,255,0.1); }
+.inp::placeholder { color: var(--text3); }
+select.inp { cursor: pointer; -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237B2FFF' stroke-width='1.5' fill='none'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+option { background: #fff; color: var(--text); }
+
+.btn-main {
+  width: 100%;
+  padding: 15px;
+  border-radius: 16px;
+  background: var(--pu);
+  color: #fff;
+  border: none;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'Syne', sans-serif;
+  letter-spacing: .3px;
+  transition: transform .1s, box-shadow .15s;
+  box-shadow: 0 4px 20px rgba(123,47,255,0.4);
+  position: relative;
+  overflow: hidden;
+}
+.btn-main::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,.12) 0%, transparent 60%);
+  pointer-events: none;
+}
+.btn-main:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(123,47,255,0.5); }
+.btn-main:active { -webkit-transform: scale(.98); transform: scale(.98); }
+
+.btn-green {
+  background: #00C46A;
+  color: #fff;
+  box-shadow: 0 4px 20px rgba(0,196,106,0.3);
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+}
+.btn-green::after { background: linear-gradient(135deg, rgba(255,255,255,.2) 0%, transparent 60%); }
+.btn-green:hover { box-shadow: 0 6px 28px rgba(0,196,106,0.4); }
+
+.btn-ghost {
+  width: 100%;
+  padding: 13px;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--pu);
+  border: 1.5px solid rgba(123,47,255,0.3);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: background .15s;
+}
+.btn-ghost:hover { background: rgba(123,47,255,0.05); }
+
+.card {
+  background: #fff;
+  border: 1.5px solid rgba(123,47,255,0.12);
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: 0 2px 12px rgba(123,47,255,0.06);
+}
+.card-green { border-color: rgba(0,196,106,0.2); background: #F6FFF9; }
+
+.badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 4px 10px; border-radius: 20px; font-weight: 600; }
+.badge-pu { background: #F0EBFF; color: var(--pu); border: 1px solid rgba(123,47,255,0.2); }
+.badge-ng { background: #E8FFF4; color: #00955A; border: 1px solid rgba(0,196,106,0.25); }
+.badge-am { background: #FFF8E6; color: #B07800; border: 1px solid rgba(255,170,0,0.25); }
+.badge-rd { background: #FFF0F0; color: #D43535; border: 1px solid rgba(255,60,60,0.2); }
+
+.row { display: flex; align-items: center; gap: 10px; }
+.row-bw { display: flex; align-items: center; justify-content: space-between; }
+.divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+.av { border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-family: 'Syne', sans-serif; flex-shrink: 0; }
+.av-pu { background: #EDE8FF; color: var(--pu); border: 1.5px solid rgba(123,47,255,0.2); }
+.av-ng { background: #E6FFF4; color: #009955; border: 1.5px solid rgba(0,196,106,0.2); }
+.av-am { background: #FFF8E6; color: #B07800; border: 1.5px solid rgba(255,170,0,0.2); }
+.av-bl { background: #EBF5FF; color: #1E6FBB; border: 1.5px solid rgba(0,136,255,0.2); }
+
+.stars { color: #F59E0B; font-size: 13px; }
+
+.steps-bar { display: flex; gap: 6px; }
+.step-seg { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.3); }
+.step-seg.on { background: #00FF88; box-shadow: 0 0 6px rgba(0,255,136,0.6); }
+
+.otp-input {
+  width: 48px; height: 58px;
+  text-align: center;
+  font-size: 24px; font-weight: 700;
+  border-radius: 14px;
+  background: #F9F7FF;
+  border: 1.5px solid rgba(123,47,255,0.2);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.otp-input:focus { border-color: var(--pu); box-shadow: 0 0 0 3px rgba(123,47,255,0.1); }
+
+.chip {
+  border: 1.5px solid rgba(123,47,255,0.2);
+  border-radius: 20px;
+  padding: 7px 15px;
+  font-size: 13px;
+  cursor: pointer;
+  background: #F4F0FF;
+  color: var(--pu);
+  font-weight: 500;
+  transition: all .15s;
+  font-family: 'DM Sans', sans-serif;
+}
+.chip.on { background: var(--pu); color: #fff; border-color: var(--pu); box-shadow: 0 2px 12px rgba(123,47,255,0.3); }
+.chip.on-ng { background: #E6FFF4; color: #009955; border-color: rgba(0,196,106,0.3); }
+
+.nav {
+  display: -webkit-flex;
+  display: flex;
+  border-top: 1.5px solid rgba(123,47,255,0.1);
+  background: #fff;
+  padding: 8px 0 20px;
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+  box-shadow: 0 -4px 16px rgba(123,47,255,0.06);
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+.ni { flex: 1; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 6px 4px; border: none; background: none; }
+.ni-i { font-size: 18px; }
+.ni-l { font-size: 10px; color: var(--text3); font-family: 'DM Sans', sans-serif; }
+.ni.on .ni-l { color: var(--pu); font-weight: 600; }
+
+.mi { background: #F4F0FF; border-radius: 4px 18px 18px 18px; padding: 11px 15px; font-size: 14px; color: var(--text); max-width: 82%; align-self: flex-start; line-height: 1.5; border: 1px solid rgba(123,47,255,0.1); }
+.mo { background: var(--pu); border-radius: 18px 4px 18px 18px; padding: 11px 15px; font-size: 14px; color: #fff; max-width: 82%; align-self: flex-end; line-height: 1.5; }
+
+.typing-dots { display: flex; gap: 4px; align-items: center; padding: 12px 16px; background: #F4F0FF; border-radius: 4px 18px 18px 18px; align-self: flex-start; width: 64px; border: 1px solid rgba(123,47,255,0.1); }
+.tdot { width: 7px; height: 7px; border-radius: 50%; background: var(--pu); -webkit-animation: blink 1.2s infinite; animation: blink 1.2s infinite; }
+.tdot:nth-child(2) { animation-delay: .2s; }
+.tdot:nth-child(3) { animation-delay: .4s; }
+@-webkit-keyframes blink { 0%,80%,100% { opacity:.2; } 40% { opacity:1; } }
+@keyframes blink { 0%,80%,100% { opacity:.2; } 40% { opacity:1; } }
+
+.prog-bar { height: 4px; background: rgba(123,47,255,0.12); border-radius: 2px; overflow: hidden; }
+.prog-fill { height: 100%; background: linear-gradient(90deg, var(--pu), #00C46A); border-radius: 2px; }
+
+.sdot { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; font-family: 'Syne', sans-serif; }
+.sd-done { background: #E6FFF4; color: #009955; border: 1px solid rgba(0,196,106,0.25); }
+.sd-on { background: var(--pu); color: #fff; box-shadow: 0 2px 10px rgba(123,47,255,0.35); }
+.sd-wait { background: #F4F0FF; color: var(--text3); border: 1px solid rgba(123,47,255,0.15); }
+
+.verif-step {
+  background: #fff;
+  border: 1.5px solid rgba(123,47,255,0.12);
+  border-radius: 18px;
+  padding: 16px;
+  display: flex; align-items: center; gap: 14px;
+  transition: border-color .2s;
+  box-shadow: 0 2px 8px rgba(123,47,255,0.05);
+  cursor: pointer;
+}
+.verif-step.done { border-color: rgba(0,196,106,0.3); }
+.verif-step.active { border-color: var(--pu); box-shadow: 0 0 16px rgba(123,47,255,0.1); }
+.verif-icon { width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.vi-pu { background: #EDE8FF; }
+.vi-ng { background: #E6FFF4; }
+.vi-am { background: #FFF8E6; }
+.vi-rd { background: #FFF0F0; }
+.vi-bl { background: #EBF5FF; }
+.verif-status { margin-left: auto; flex-shrink: 0; }
+
+.face-scan {
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: #F4F0FF;
+  border: 2px dashed rgba(123,47,255,0.3);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+  margin: 0 auto;
+}
+.face-scan::before {
+  content: '';
+  position: absolute;
+  width: 80%; height: 3px;
+  background: linear-gradient(90deg, transparent, #00C46A, transparent);
+  border-radius: 2px;
+  -webkit-animation: scan 2s ease-in-out infinite; animation: scan 2s ease-in-out infinite;
+  box-shadow: 0 0 10px rgba(0,196,106,0.5);
+}
+@-webkit-keyframes scan {
+  0% { top: 20%; opacity: 1; }
+  50% { top: 75%; opacity: 1; }
+  100% { top: 20%; opacity: 1; }
+}
+@keyframes scan {
+  0% { top: 20%; opacity: 1; }
+  50% { top: 75%; opacity: 1; }
+  100% { top: 20%; opacity: 1; }
+}
+.face-corners::before, .face-corners::after {
+  content: '';
+  position: absolute;
+  width: 30px; height: 30px;
+  border-color: #00C46A;
+  border-style: solid;
+}
+.face-corners::before { top: 12px; left: 12px; border-width: 3px 0 0 3px; border-radius: 4px 0 0 0; }
+.face-corners::after { top: 12px; right: 12px; border-width: 3px 3px 0 0; border-radius: 0 4px 0 0; }
+.face-corners2::before, .face-corners2::after {
+  content: '';
+  position: absolute;
+  width: 30px; height: 30px;
+  border-color: #00C46A;
+  border-style: solid;
+}
+.face-corners2::before { bottom: 12px; left: 12px; border-width: 0 0 3px 3px; border-radius: 0 0 0 4px; }
+.face-corners2::after { bottom: 12px; right: 12px; border-width: 0 3px 3px 0; border-radius: 0 0 4px 0; }
+
+.splash-grid {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background-image: linear-gradient(rgba(123,47,255,0.05) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(123,47,255,0.05) 1px, transparent 1px);
+  background-size: 30px 30px;
+  pointer-events: none;
+}
+
+.map-fake {
+  background: #EDE8FF;
+  border-radius: 16px;
+  height: 170px;
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid rgba(123,47,255,0.12);
+}
+.online-dot {
+  position: absolute; bottom: 1px; right: 1px;
+  width: 9px; height: 9px;
+  background: #00C46A;
+  border-radius: 50%;
+  border: 1.5px solid #fff;
+  box-shadow: 0 0 4px rgba(0,196,106,0.5);
+}
+
+.logo-mark {
+  font-family: 'Syne', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  color: var(--text);
+}
+.logo-mark span { color: var(--pu); }
+
+.pay-box {
+  background: linear-gradient(135deg, #5A1FCC, #7B2FFF);
+  border-radius: 20px;
+  padding: 20px;
+  border: none;
+  position: relative;
+  overflow: hidden;
+}
+.pay-box::after {
+  content: '';
+  position: absolute; top: -50%; right: -20%;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(0,255,136,0.1) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.ai-card {
+  background: linear-gradient(135deg, #E6FFF4, #EDE8FF);
+  border: 1.5px solid rgba(0,196,106,0.2);
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.verified-banner {
+  background: #E6FFF4;
+  border: 1.5px solid rgba(0,196,106,0.25);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+
+.glow-ng { color: #009955; }
+.glow-pu { color: var(--pu); }
+
+.upload-box {
+  border: 1.5px dashed rgba(0,196,106,0.4);
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+  background: #F6FFF9;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.upload-box:hover { border-color: #00C46A; background: #EDFFF6; }
+
+.selfie-ring {
+  width: 110px; height: 110px;
+  border-radius: 50%;
+  background: #EDE8FF;
+  border: 2px solid #00C46A;
+  box-shadow: 0 0 16px rgba(0,196,106,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 40px;
+  margin: 0 auto;
+}
+
+.score-ring {
+  width: 90px; height: 90px;
+  border-radius: 50%;
+  background: conic-gradient(#00C46A 0deg, #00C46A 324deg, #E8E0FF 324deg); background: -webkit-conic-gradient(#00C46A 0deg, #00C46A 324deg, #E8E0FF 324deg);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+  margin: 0 auto;
+  box-shadow: 0 0 16px rgba(0,196,106,0.15);
+}
+.score-inner {
+  width: 70px; height: 70px;
+  background: #fff;
+  border-radius: 50%;
+  display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; align-items: center; justify-content: center;
+}
+</style>
+</head>
+<body>
+
+<div class="phone-wrap">
+<div class="phone">
+<div class="notch"></div>
+
+<!-- ═══════════════════════════════════════════ SPLASH ═══ -->
+<div class="screen active" id="s-splash" style="position:relative;background:linear-gradient(160deg,#F4F0FF 0%,#fff 60%,#F0FFF8 100%);align-items:center;justify-content:center;padding:48px 28px;">
+  <div class="splash-grid"></div>
+  <div style="position:absolute;top:10%;left:5%;width:200px;height:200px;background:radial-gradient(circle,rgba(123,47,255,0.08),transparent);border-radius:50%;pointer-events:none;"></div>
+  <div style="position:absolute;bottom:15%;right:5%;width:160px;height:160px;background:radial-gradient(circle,rgba(0,196,106,0.07),transparent);border-radius:50%;pointer-events:none;"></div>
+
+  <div style="position:relative;z-index:1;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;align-items:center;gap:0;width:100%;">
+    <div style="width:88px;height:88px;background:linear-gradient(135deg,#7B2FFF,#5A1FCC);border-radius:26px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;border:1px solid rgba(123,47,255,0.2);box-shadow:0 8px 32px rgba(123,47,255,0.25);" id="logo-img-wrap">
+      <span style="font-family:'Syne',sans-serif;font-size:38px;font-weight:800;color:#fff;">S</span>
+    </div>
+    <div class="logo-mark" style="font-size:42px;margin-bottom:6px;">SER<span>VIX</span></div>
+    <p style="font-size:15px;color:var(--text2);text-align:center;line-height:1.65;margin-bottom:20px;">Conectando quem precisa<br>com quem sabe fazer</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:44px;">
+      <span style="background:#E6FFF4;color:#009955;padding:5px 13px;border-radius:20px;font-size:12px;border:1px solid rgba(0,196,106,0.25);font-weight:500;">✦ IA integrada</span>
+      <span style="background:#EDE8FF;color:var(--pu);padding:5px 13px;border-radius:20px;font-size:12px;border:1px solid rgba(123,47,255,0.2);font-weight:500;">⊕ Geolocalização</span>
+      <span style="background:#E6FFF4;color:#009955;padding:5px 13px;border-radius:20px;font-size:12px;border:1px solid rgba(0,196,106,0.2);font-weight:500;">✓ Verificação segura</span>
+    </div>
+    <div style="display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:12px;width:100%;">
+      <button class="btn-main" onclick="go('s-login')">Entrar na conta</button>
+      <button class="btn-green btn-main" onclick="go('s-perfil')">Criar conta grátis</button>
+    </div>
+    <p style="margin-top:22px;font-size:12px;color:var(--text3);text-align:center;">Termos de Uso · Política de Privacidade</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ LOGIN ═══ -->
+<div class="screen" id="s-login" style="background:#fff;">
+  <div class="hdr-grad">
+    <div class="hdr-row">
+      <button class="back-btn" onclick="go('s-splash')">←</button>
+    </div>
+    <p style="font-family:'Syne',sans-serif;font-size:26px;font-weight:700;color:#fff;margin-top:16px;">Bem-vindo(a)<br>de volta</p>
+    <p style="font-size:14px;color:rgba(255,255,255,0.75);margin-top:4px;">Entre na sua conta SERVIX</p>
+  </div>
+  <div class="content">
+    <div>
+      <label class="label">E-mail</label>
+      <input class="inp" type="email" placeholder="seu@email.com">
+    </div>
+    <div>
+      <label class="label">Senha</label>
+      <input class="inp" type="password" placeholder="Sua senha">
+    </div>
+    <div style="text-align:right;">
+      <button style="color:var(--pu-mid);background:none;border:none;font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif;">Esqueceu a senha?</button>
+    </div>
+    <button class="btn-main" onclick="go('s-verif-gate')">Entrar</button>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="flex:1;height:1px;background:var(--border);"></div>
+      <span style="font-size:13px;color:rgba(255,255,255,0.6);">ou continue com</span>
+      <div style="flex:1;height:1px;background:var(--border);"></div>
+    </div>
+    <button style="width:100%;padding:13px;border-radius:14px;border:1px solid var(--border);background:rgba(123,47,255,0.06);display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;cursor:pointer;color:var(--text);font-family:'DM Sans',sans-serif;">
+      <div style="width:20px;height:20px;background:rgba(220,80,60,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#FF6B6B;">G</div>
+      Continuar com Google
+    </button>
+    <p style="text-align:center;font-size:14px;color:var(--text2);margin-top:auto;">Não tem conta? <button style="color:var(--ng);background:none;border:none;font-size:14px;cursor:pointer;font-weight:600;font-family:'DM Sans',sans-serif;;" onclick="go('s-perfil')">Criar agora</button></p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ CADASTRO: PERFIL ═══ -->
+<div class="screen" id="s-perfil" style="background:#fff;">
+  <div class="hdr-grad">
+    <div class="hdr-row">
+      <button class="back-btn" onclick="go('s-splash')">←</button>
+      <div style="flex:1;"></div>
+      <span style="font-size:13px;color:rgba(255,255,255,0.75);">Passo 1 de 3</span>
+    </div>
+    <p style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:#fff;margin-top:14px;">Como quer usar<br>o SERVIX?</p>
+    <div class="steps-bar" style="margin-top:14px;">
+      <div class="step-seg on"></div>
+      <div class="step-seg"></div>
+      <div class="step-seg"></div>
+    </div>
+  </div>
+  <div class="content">
+    <div id="pc-cli" onclick="sp('c')" style="border:2px solid var(--pu);border-radius:20px;padding:18px;cursor:pointer;background:rgba(123,47,255,0.1);display:flex;align-items:center;gap:14px;transition:all .15s;">
+      <div style="width:52px;height:52px;border-radius:15px;background:rgba(123,47,255,0.2);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;border:1px solid var(--border);">👤</div>
+      <div style="flex:1;">
+        <p style="font-family:'Syne',sans-serif;font-size:16px;font-weight:600;color:var(--text);">Quero contratar</p>
+        <p style="font-size:13px;color:var(--text2);margin-top:3px;">Solicito serviços e escolho profissionais</p>
+      </div>
+      <div id="ck-cli" style="width:22px;height:22px;border-radius:50%;background:var(--pu);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 10px rgba(123,47,255,0.5);">
+        <div style="width:8px;height:8px;background:#fff;border-radius:50%;"></div>
+      </div>
+    </div>
+    <div id="pc-pro" onclick="sp('p')" style="border:1px solid var(--border);border-radius:20px;padding:18px;cursor:pointer;background:var(--card);display:flex;align-items:center;gap:14px;transition:all .15s;">
+      <div style="width:52px;height:52px;border-radius:15px;background:rgba(0,255,136,0.08);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;border:1px solid var(--border2);">🔧</div>
+      <div style="flex:1;">
+        <p style="font-family:'Syne',sans-serif;font-size:16px;font-weight:600;color:var(--text);">Sou profissional</p>
+        <p style="font-size:13px;color:var(--text2);margin-top:3px;">Ofereço serviços e atendo clientes</p>
+      </div>
+      <div id="ck-pro" style="width:22px;height:22px;border-radius:50%;border:1px solid var(--border);flex-shrink:0;"></div>
+    </div>
+    <div style="background:rgba(0,255,136,0.05);border:1px solid rgba(0,255,136,0.2);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;">
+      <span style="font-size:16px;flex-shrink:0;">📍</span>
+      <div>
+        <p style="font-size:13px;font-weight:600;color:var(--ng);">Localização ativa</p>
+        <p style="font-size:12px;color:var(--text2);margin-top:2px;">Indicamos profissionais mais próximos de você automaticamente.</p>
+      </div>
+    </div>
+    <div style="margin-top:auto;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:10px;">
+      <button class="btn-main" onclick="go('s-dados')">Continuar</button>
+      <p style="text-align:center;font-size:14px;color:var(--text2);">Já tem conta? <button style="color:var(--ng);background:none;border:none;font-size:14px;cursor:pointer;font-weight:600;font-family:'DM Sans',sans-serif;" onclick="go('s-login')">Entrar</button></p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ CADASTRO: DADOS ═══ -->
+<div class="screen" id="s-dados" style="background:#fff;">
+  <div class="hdr-grad">
+    <div class="hdr-row">
+      <button class="back-btn" onclick="go('s-perfil')">←</button>
+      <div style="flex:1;"></div>
+      <span style="font-size:13px;color:rgba(255,255,255,0.75);">Passo 2 de 3</span>
+    </div>
+    <p style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:#fff;margin-top:14px;">Seus dados</p>
+    <div class="steps-bar" style="margin-top:14px;">
+      <div class="step-seg on"></div><div class="step-seg on"></div><div class="step-seg"></div>
+    </div>
+  </div>
+  <div class="content">
+    <div style="display:flex;gap:10px;">
+      <div style="flex:1;"><label class="label">Nome</label><input class="inp" placeholder="Nome"></div>
+      <div style="flex:1;"><label class="label">Sobrenome</label><input class="inp" placeholder="Sobrenome"></div>
+    </div>
+    <div><label class="label">E-mail</label><input class="inp" type="email" placeholder="seu@email.com"></div>
+    <div><label class="label">Telefone</label><input class="inp" type="tel" placeholder="(99) 99999-9999"></div>
+    <div><label class="label">Senha</label><input class="inp" type="password" placeholder="Mínimo 8 caracteres"></div>
+    <div id="pro-area" style="display:none;">
+      <label class="label">Especialidade</label>
+      <select class="inp">
+        <option value="">Selecione a categoria</option>
+        <option>Eletricista</option><option>Encanador / Hidráulica</option>
+        <option>Pintor</option><option>Pedreiro / Reforma</option>
+        <option>Mecânico</option><option>Marceneiro</option>
+        <option>Jardineiro</option><option>Limpeza</option><option>Outro</option>
+      </select>
+    </div>
+    <button class="btn-main" onclick="go('s-otp')" style="margin-top:8px;">Continuar</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ OTP ═══ -->
+<div class="screen" id="s-otp" style="background:#fff;">
+  <div class="hdr-grad">
+    <div class="hdr-row">
+      <button class="back-btn" onclick="go('s-dados')">←</button>
+      <div style="flex:1;"></div>
+      <span style="font-size:13px;color:rgba(255,255,255,0.75);">Passo 3 de 3</span>
+    </div>
+    <p style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:#fff;margin-top:14px;">Verificar telefone</p>
+    <div class="steps-bar" style="margin-top:14px;">
+      <div class="step-seg on"></div><div class="step-seg on"></div><div class="step-seg on"></div>
+    </div>
+  </div>
+  <div class="content" style="align-items:center;">
+    <p style="font-size:14px;color:var(--text2);text-align:center;">Código SMS enviado para<br><strong style="color:var(--ng);font-family:'Syne',sans-serif;">(98) 9 9999-1234</strong></p>
+    <div style="display:flex;gap:10px;margin:8px 0;" id="otp-wrap">
+      <input class="otp-input" maxlength="1" oninput="otm(this,0)">
+      <input class="otp-input" maxlength="1" oninput="otm(this,1)">
+      <input class="otp-input" maxlength="1" oninput="otm(this,2)">
+      <input class="otp-input" maxlength="1" oninput="otm(this,3)">
+      <input class="otp-input" maxlength="1" oninput="otm(this,4)">
+      <input class="otp-input" maxlength="1" oninput="otm(this,5)">
+    </div>
+    <button style="color:var(--pu-mid);background:none;border:none;font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif;">Reenviar código</button>
+    <div style="margin-top:auto;width:100%;">
+      <button class="btn-green btn-main" onclick="go('s-verif-gate')">Verificar e continuar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ VERIFICAÇÃO — PORTAL ═══ -->
+<div class="screen" id="s-verif-gate" style="background:#fff;">
+  <div class="hdr-grad">
+    <div class="hdr-row">
+      <div style="width:36px;height:36px;background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.3);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;">🛡️</div>
+      <div>
+        <p class="hdr-title">Verificação de identidade</p>
+        <p class="hdr-sub">Obrigatória para todos os usuários</p>
+      </div>
+    </div>
+  </div>
+  <div class="content">
+    <div style="background:linear-gradient(135deg,#E6FFF4,#EDE8FF);border:1px solid rgba(0,196,106,0.2);border-radius:16px;padding:14px;">
+      <p style="font-size:13px;font-weight:600;color:var(--ng);margin-bottom:4px;">Por que verificamos?</p>
+      <p style="font-size:13px;color:var(--text2);line-height:1.6;">O SERVIX garante que todos os usuários são pessoas reais e confiáveis. Sua segurança é nossa prioridade.</p>
+    </div>
+
+    <!-- STEPS -->
+    <div class="verif-step done" onclick="go('s-verif-facial')">
+      <div class="verif-icon vi-pu">🤳</div>
+      <div style="flex:1;">
+        <p style="font-size:14px;font-weight:600;color:var(--text);">Reconhecimento facial</p>
+        <p style="font-size:12px;color:var(--text2);margin-top:2px;">Selfie + prova de vida</p>
+      </div>
+      <div class="verif-status"><span class="badge badge-am">⏳ Pendente</span></div>
+    </div>
+
+    <div class="verif-step" onclick="go('s-verif-doc')">
+      <div class="verif-icon vi-bl">📄</div>
+      <div style="flex:1;">
+        <p style="font-size:14px;font-weight:600;color:var(--text);">Documento de identidade</p>
+        <p style="font-size:12px;color:var(--text2);margin-top:2px;">RG ou CNH (frente e verso)</p>
+      </div>
+      <div class="verif-status"><span class="badge badge-rd">⨯ Não enviado</span></div>
+    </div>
+
+    <div class="verif-step" onclick="go('s-verif-cpf')">
+      <div class="verif-icon vi-ng">🔢</div>
+      <div style="flex:1;">
+        <p style="font-size:14px;font-weight:600;color:var(--text);">Validação de CPF</p>
+        <p style="font-size:12px;color:var(--text2);margin-top:2px;">Consulta automática na Receita</p>
+      </div>
+      <div class="verif-status"><span class="badge badge-rd">⨯ Não enviado</span></div>
+    </div>
+
+    <div id="verif-step-pro" class="verif-step" style="display:none;" onclick="go('s-verif-cert')">
+      <div class="verif-icon vi-am">🏅</div>
+      <div style="flex:1;">
+        <p style="font-size:14px;font-weight:600;color:var(--text);">Certificado profissional</p>
+        <p style="font-size:12px;color:var(--text2);margin-top:2px;">Diploma, CREA, CRF ou similar</p>
+      </div>
+      <div class="verif-status"><span class="badge badge-rd">⨯ Não enviado</span></div>
+    </div>
+
+    <div class="verif-step" onclick="go('s-verif-termos')">
+      <div class="verif-icon vi-ng">📋</div>
+      <div style="flex:1;">
+        <p style="font-size:14px;font-weight:600;color:var(--text);">Termos e políticas</p>
+        <p style="font-size:12px;color:var(--text2);margin-top:2px;">Aceite dos termos de uso</p>
+      </div>
+      <div class="verif-status"><span class="badge badge-rd">⨯ Não aceito</span></div>
+    </div>
+
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;">
+      <p style="font-size:12px;color:var(--text3);line-height:1.6;">🔒 Seus dados são criptografados e nunca compartilhados. A verificação é feita uma única vez.</p>
+    </div>
+    <button class="btn-main" onclick="go('s-verif-facial')">Começar verificação</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════ VERIFICAÇÃO — FACIAL ═══ -->
+<div class="screen" id="s-verif-facial" style="background:#fff;">
+  <div class="hdr-grad">
+    <div class="hdr-row">
+      <button class="back-btn" onclick="go('s-verif-gate')">←</button>
+      <div>
+        <p class="hdr-title">Reconhecimento facial</p>
+        <p class="hdr-sub">Passo 1 de 4</p>
+      </div>
+      <div style="margin-left:auto;"><span class="badge badge-pu">1/4</span></div>
+    </div>
+    <div class="steps-bar" style="margin-top:14px;">
+      <div class="step-seg on"></div><div class="step-seg"></div><div class="step-seg"></div><div class="step-seg"></div>
+    </div>
+  </div>
+  <div class="content" style="align-items:center;gap:20px;">
+    <!-- Scan frame -->
+    <div class="face-scan face-corners face-corners2" style="margin-top:10px;">
+      <span style="font-size:64px;filter:grayscale(.3);">🧑</span>
+    </div>
+    <div style="text-align:center;">
+      <p style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--text);margin-bottom:8px;">Posicione seu rosto<br>dentro do círculo</p>
+      <p style="font-size:13px;color:var(--text2);line-height:1.6;">Mantenha boa iluminação e olhe diretamente para a câmera. Não use óculos de sol ou máscaras.</p>
+    </div>
+    <div style="width:100%;">
+      <div style="display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:10px;margin-bottom:16px;">
+        <div class="row"><span style="color:var(--ng);font-size:14px;">✓</span><span style="font-size:13px;color:var(--text2);">Rosto completamente visível</span></div>
+        <div class="row"><span style="color:var(--ng);font-size:14px;">✓</span><span style="font-size:13px;color:var(--text2);">Ambiente iluminado</span></div>
+        <div class="row"><span style="color:var(--ng);font-size:14px;">✓</span><span style="font-size:13px;color:var(--text2);">Sem filtros ou edições</span></div>
+      </div>
+    </div>
+    <div style="margin-top:auto;width:100%;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:10px;">
+      <button class="btn-green btn-main" onclick="go('s-verif-facial2')">📸 Tirar selfie agora</button>
+      <button class="btn-ghost" onclick="go('s-verif-gate')">Fazer depois</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ VERIFICAÇÃO — FACIAL PROCESSANDO ═══ -->
+<div class="screen" id="s-verif-facial2" style="background:linear-gradient(160deg,#5A1FCC,#7B2FFF);align-items:center;justify-content:center;padding:48px 28px;color:#fff;">
+  <div class="selfie-ring" style="margin-bottom:28px;">🧑</div>
+  <div style="width:100%;margin-bottom:28px;">
+    <div class="prog-bar"><div class="prog-fill" id="scan-prog" style="width:0%;transition:width 2s ease;"></div></div>
+    <p style="font-size:13px;color:rgba(255,255,255,0.75);text-align:center;margin-top:8px;" id="scan-txt">Analisando...</p>
+  </div>
+  <div style="display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:10px;width:100%;align-items:flex-start;" id="scan-steps">
+    <div class="row" id="sc1"><div style="width:18px;height:18px;border:1.5px solid rgba(255,255,255,0.25);border-radius:50%;flex-shrink:0;"></div><span style="font-size:13px;color:rgba(255,255,255,0.55);">Detectando rosto...</span></div>
+    <div class="row" id="sc2"><div style="width:18px;height:18px;border:1.5px solid rgba(255,255,255,0.25);border-radius:50%;flex-shrink:0;"></div><span style="font-size:13px;color:rgba(255,255,255,0.55);">Verificando prova de vida...</span></div>
+    <div class="row" id="sc3"><div style="width:18px;height:18px;border:1.5px solid rgba(255,255,255,0.25);border-radius:50%;flex-shrink:0;"></div><span style="font-size:13px;color:rgba(255,255,255,0.55);">Comparando com documento...</span></div>
+    <div class="row" id="sc4"><div style="width:18px;height:18px;border:1.5px solid rgba(255,255,255,0.25);border-radius:50%;flex-shrink:0;"></div><span style="font-size:13px;color:rgba(255,255,255,0.55);">Gerando biometria...</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ VERIFICAÇÃO — FACIAL OK ═══ -->
+<div class="screen" id="s-verif-facial-ok" style="background:linear-gradient(160deg,#5A1FCC,#7B2FFF);align-items:center;justify-content:center;padding:48px 28px;color:#fff;">
+  <div style="width:90px;height:90px;background:rgba(0,255,136,0.12);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:20px;border:2px solid rgba(0,255,136,0.4);font-size:36px;box-shadow:0 0 30px rgba(0,255,136,0.25);">✓</div>
+  <p style="font-family:'Syne',sans-serif;font-size:24px;font-weight:700;color:#fff;text-align:center;margin-bottom:8px;">Facial verificado!</p>
+  <p style="font-size:14px;color:rgba(255,255,255,0.75);text-align:center;margin-bottom:32px;line-height:1.6;">Seu reconhecimento facial foi concluído com sucesso.</p>
+  <!-- Score -->
+  <div class="score-ring" style="margin-bottom:24px;">
+    <div class="score-inner">
+      <p style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--ng);">90%</p>
+      <p style="font-size:10px;color:rgba(255,255,255,0.75);">confiança</p>
+    </div>
+  </div>
+  <div style="width:100%;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:10px;">
+    <button class="btn-green btn-main" onclick="go('s-verif-doc')">Próximo: Documento →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════ VERIFICAÇÃO — DOCUMENTO ═══ -->
+<div class="screen" id="s-verif-doc" style="background:#fff;">
+  <div class="hdr-grad">
+    <div class="hdr-row">
+      <button class="back-btn" onclick="go('s-verif-gate')">←</button>
+      <div><p class="hdr-title">Documento de identidade</p><p class="hdr-sub">Passo 2 de 4</p></div>
+      <div style="margin-left:auto;"><span class="badge badge-pu">2/4</span></div>
+    </div>
+    <div class="steps-bar" style="margin-top:14px;">
+      <div class="step-seg on"></div><div class="step-seg on"></div><div class="step-seg"></div><div class="step-seg"></div>
+    </div>
+  </div>
+  <div class="content">
+    <div style="display:flex;gap:10px;">
+      <button class="chip on" style="flex:1;text-align:center;">RG</button>
+      <button class="chip" style="flex:1;text-align:center;">CNH</button>
+      <button class="chip" style="flex:1;text-align:center;">Passaporte</button>
+    </div>
+    <div>
+      <label class="label">Frente do documento</label>
+      <div class="upload-box" onclick="go('s-verif-doc-proc')">
+        <div style="font-size:36px;margin-bottom:10px;">📷</div>
+        <p style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px;">Fotografar frente</p>
+        <p style="font-size:12px;color:var(--text2);">Certifique-se que o documento está bem iluminado e legível</p>
+      </div>
+    </div>
+    <div>
+      <label class="label">Verso do documento</label>
+      <div class="upload-box">
+        <div style="font-size:36px;margin-bottom:10px;">📷</div>
+        <p style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px;">Fotografar verso</p>
+        <p style="font-size:12px;color:var(--text2);">Inclua o verso com assinatura</p>
+      </div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;">
+      <p style="font-size:12px;color:var(--text3);line-height:1.6;">ℹ️ Aceitamos documentos emitidos há no máximo 10 anos. Arquivos JPG, PNG ou PDF até 10MB.</p>
+    </div>
+    <button class="btn-main" onclick="go('s-verif-doc-proc')">Enviar documentos</button>
+  </div>
+</div>
+
+<!-- ═══════════════════ VERIFICAÇÃO — DOC PROCESSANDO ═══ -->
+<div class="screen" id="s-verif-doc-proc" style="background:linear-gradient(160deg,#5A1FCC,#7B2FFF);align-items:center;justify-content:center;padding:48px 28px;color:#fff;">
+  <div style="width:80px;height:80px;background:rgba(123,47,255,0.15);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:24px;border:1px solid rgba(255,255,255,0.2);box-shadow:0 0 20px rgba(123,47,255,0.2);">📄</div>
+  <p style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:#fff;text-align:center;margin-bottom:8px;">Validando documento</p>
+  <p style="font-size:14px;color:rgba(255,255,255,0.75);text-align:center;margin-bottom:32px;line-height:1.6;">Estamos verificando a autenticidade do seu documento via OCR.</p>
+  <div style="width:100%;margin-bottom:28px;">
+    <div class="prog-bar"><div class="prog-fill" style="width:70%;"></div></div>
+  </div>
+  <div style="width:100%;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:10px;margin-bottom:24px;">
+    <div class="row"><span style="color:var(--ng);font-size:14px;">✓</span><span style="font-size:13px;color:rgba(255,255,255,0.75);">Leitura do documento</span></div>
+    <div class="row"><span style="color:var(--ng);font-size:14px;">✓</span><span style="font-size:13px;color:rgba(255,255,255,0.75);">Extração de dados via OCR</span></div>
+    <div class="row"><div style="width:16px;height:16px;border:2px solid var(--pu);border-top-color:transparent;border-radius:50%;-webkit-animation:spin .8s linear infinite;animation:spin .8s linear infinite;flex-shrink:0;"></div><span style="font-size:13px;color:rgba(255,255,255,0.75);">Verificando autenticidade...</span></div>
+    <div class="row"><div style="width:16px;height:16px;border:1.5px solid rgba(255,255,255,0.25);border-radius:50%;flex-shrink:0;"></div><span style="font-size:13px;color:rgba(255,255,255,0.55);">Cruzando com base CPF...</span></div>
+  </div>
+  <button class="btn-green btn-main" style="width:100%;" onclick="go('s-verif-cpf')">Continuar →</button>
+  @-webkit-keyframes spin { to { -webkit-transform: rotate(360deg); transform: rotate(360deg); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+</div>
+
+<!-- ═══════════════════════ VERIFICAÇÃO — CPF ═══ -->
+<div class="screen" id="s-verif-cpf" style="background:#fff;">
+  <div class="hdr-grad">
+    <div class="hdr-row">
+      <button class="back-btn" onclick="go('s-verif-gate')">←</button>
+      <div><p class="hdr-title">Validação de CPF</p><p class="hdr-sub">Passo 3 de 4</p></div>
+      <div style="margin-left:auto;"><span class="badge badge-pu">3/4</span></div>
+    </div>
+    <div class="steps-bar" style="margin-top:14px;">
+      <div class="step-seg on"></div><div class="step-seg on"></div><div class="step-seg on"></div><div class="step-seg"></div>
+    </div>
+  </div>
+  <div class="content">
+    <div style="background:rgba(0,255,136,0.06);border:1px solid rgba(0,255,136,0.2);border-radius:14px;padding:14px;">
+      <p style="font-size:13px;color:var(--ng);font-weight:600;margin-bottom:4px;">✓ Dados do documento extraídos</p>
+      <p style="font-size:13px;color:var(--text2);">Confirme seu CPF para cruzarmos com a Receita Federal.</p>
+    </div>
+    <div><label class="label">CPF</label><input class="inp" placeholder="000.000.000-00" maxlength="14"></div>
+    <div><label class="label">Data de nascimento</label><input class="inp" type="date"></div>
+    <div><label class="label">Nome completo (como no CPF)</label><input class="inp" placeholder="Nome completo"></div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;">
+      <p style="font-size:12px;color:var(--text3);line-height:1.6;">🔒 A consulta é feita diretamente com a Receita Federal. Não armazenamos dados além do necessário.</p>
+    </div>
+    <button class="btn-main" onclick="go('s-verif-termos')">Validar CPF →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════ VERIFICAÇÃO — TERMOS ═══ -->
+<div class="screen" id="s-verif-termos" style="background:#fff;">
+  <div class="hdr-grad">
+    <div class="hdr-row">
+      <button class="back-btn" onclick="go('s-verif-gate')">←</button>
+      <div><p class="hdr-title">Termos e políticas</p><p class="hdr-sub">Passo 4 de 4</p></div>
+      <div style="margin-left:auto;"><span class="badge badge-ng">4/4</span></div>
+    </div>
+    <div class="steps-bar" style="margin-top:14px;">
+      <div class="step-seg on"></div><div class="step-seg on"></div><div class="step-seg on"></div><div class="step-seg on"></div>
+    </div>
+  </div>
+  <div class="content">
+    <div style="background:var(--card2);border:1px solid var(--border);border-radius:16px;padding:16px;max-height:180px;overflow-y:auto;">
+      <p style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text);margin-bottom:10px;">Termos de Uso SERVIX</p>
+      <p style="font-size:13px;color:var(--text2);line-height:1.7;">O SERVIX é uma plataforma de intermediação entre contratantes e prestadores de serviço. Ao usar o app, você concorda em fornecer informações verídicas, tratar todos os usuários com respeito e seguir as diretrizes da plataforma.<br><br>O pagamento é processado de forma segura via escrow — o valor só é liberado após confirmação de conclusão do serviço pelo contratante.<br><br>A SERVIX pode suspender contas que violem os termos ou que recebam denúncias repetidas. Em caso de disputas, analisamos em até 3 dias úteis.</p>
+    </div>
+    <div style="display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:12px;">
+      <label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer;">
+        <input type="checkbox" id="t1" style="accent-color:var(--pu);width:18px;height:18px;margin-top:1px;flex-shrink:0;">
+        <span style="font-size:14px;color:var(--text2);">Li e aceito os <span style="color:var(--pu-mid);cursor:pointer;">Termos de Uso</span> do SERVIX</span>
+      </label>
+      <label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer;">
+        <input type="checkbox" id="t2" style="accent-color:var(--pu);width:18px;height:18px;margin-top:1px;flex-shrink:0;">
+        <span style="font-size:14px;color:var(--text2);">Aceito a <span style="color:var(--pu-mid);cursor:pointer;">Política de Privacidade</span> e o uso dos meus dados</span>
+      </label>
+      <label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer;">
+        <input type="checkbox" id="t3" style="accent-color:var(--pu);width:18px;height:18px;margin-top:1px;flex-shrink:0;">
+        <span style="font-size:14px;color:var(--text2);">Confirmo que todas as informações fornecidas são verdadeiras</span>
+      </label>
+    </div>
+    <button class="btn-green btn-main" onclick="go('s-verif-analise')">Finalizar verificação ✓</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════ VERIFICAÇÃO — ANÁLISE ═══ -->
+<div class="screen" id="s-verif-analise" style="background:linear-gradient(160deg,#5A1FCC,#7B2FFF);align-items:center;justify-content:center;padding:48px 28px;color:#fff;">
+  <div style="position:relative;">
+    <div style="width:100px;height:100px;background:rgba(255,255,255,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;margin-bottom:24px;border:2px solid rgba(255,255,255,0.25);box-shadow:0 0 30px rgba(0,0,0,0.2);">🛡️</div>
+    <div style="position:absolute;top:-4px;right:-4px;width:28px;height:28px;background:#00C46A;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;color:#1A0A3D;font-weight:700;box-shadow:0 0 8px rgba(0,196,106,0.4);">✓</div>
+  </div>
+  <p style="font-family:'Syne',sans-serif;font-size:24px;font-weight:700;color:#fff;text-align:center;margin-bottom:8px;">Verificação concluída!</p>
+  <p style="font-size:14px;color:rgba(255,255,255,0.75);text-align:center;margin-bottom:32px;line-height:1.6;">Sua conta foi verificada com sucesso.<br>Agora você tem acesso completo ao SERVIX.</p>
+
+  <div style="width:100%;margin-bottom:20px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);border-radius:20px;padding:16px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);">
+    <div style="display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:14px;">
+      <div class="row">
+        <div style="width:24px;height:24px;border-radius:50%;background:rgba(0,196,106,0.3);border:1.5px solid #00FF88;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#00FF88;flex-shrink:0;">✓</div>
+        <span style="font-size:14px;color:#fff;font-weight:500;flex:1;">Reconhecimento facial</span>
+        <span style="background:rgba(0,196,106,0.25);color:#00FF88;border:1px solid rgba(0,255,136,0.4);font-size:11px;padding:4px 10px;border-radius:20px;font-weight:600;">Aprovado</span>
+      </div>
+      <div style="height:1px;background:rgba(255,255,255,0.12);"></div>
+      <div class="row">
+        <div style="width:24px;height:24px;border-radius:50%;background:rgba(0,196,106,0.3);border:1.5px solid #00FF88;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#00FF88;flex-shrink:0;">✓</div>
+        <span style="font-size:14px;color:#fff;font-weight:500;flex:1;">Documento validado</span>
+        <span style="background:rgba(0,196,106,0.25);color:#00FF88;border:1px solid rgba(0,255,136,0.4);font-size:11px;padding:4px 10px;border-radius:20px;font-weight:600;">Aprovado</span>
+      </div>
+      <div style="height:1px;background:rgba(255,255,255,0.12);"></div>
+      <div class="row">
+        <div style="width:24px;height:24px;border-radius:50%;background:rgba(0,196,106,0.3);border:1.5px solid #00FF88;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#00FF88;flex-shrink:0;">✓</div>
+        <span style="font-size:14px;color:#fff;font-weight:500;flex:1;">CPF verificado</span>
+        <span style="background:rgba(0,196,106,0.25);color:#00FF88;border:1px solid rgba(0,255,136,0.4);font-size:11px;padding:4px 10px;border-radius:20px;font-weight:600;">Aprovado</span>
+      </div>
+      <div style="height:1px;background:rgba(255,255,255,0.12);"></div>
+      <div class="row">
+        <div style="width:24px;height:24px;border-radius:50%;background:rgba(0,196,106,0.3);border:1.5px solid #00FF88;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#00FF88;flex-shrink:0;">✓</div>
+        <span style="font-size:14px;color:#fff;font-weight:500;flex:1;">Termos aceitos</span>
+        <span style="background:rgba(0,196,106,0.25);color:#00FF88;border:1px solid rgba(0,255,136,0.4);font-size:11px;padding:4px 10px;border-radius:20px;font-weight:600;">Concluído</span>
+      </div>
+    </div>
+    <div style="height:4px;background:rgba(255,255,255,0.15);border-radius:2px;overflow:hidden;margin-top:16px;">
+      <div style="width:100%;height:100%;background:linear-gradient(90deg,#7B2FFF,#00C46A);border-radius:2px;"></div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:28px;">
+    <span class="badge badge-ng">🛡️ Conta verificada</span>
+    <span class="badge badge-pu">✦ IA disponível</span>
+    <span class="badge badge-ng">📍 Localização ativa</span>
+  </div>
+  <button class="btn-green btn-main" style="width:100%;" onclick="go('s-home')">Acessar o SERVIX →</button>
+</div>
+
+<!-- ═══════════════════════════════════════════ HOME ═══ -->
+<div class="screen" id="s-home" style="background:#F7F5FF;">
+  <div class="hdr-grad" style="padding-bottom:24px;">
+    <div class="row-bw">
+      <div>
+        <p style="font-size:13px;color:rgba(255,255,255,0.75);">Olá, Ana ✦</p>
+        <p style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:#fff;margin-top:2px;">O que precisa hoje?</p>
+      </div>
+      <div style="position:relative;">
+        <div class="av av-pu" style="width:42px;height:42px;font-size:15px;">AN</div>
+        <div style="position:absolute;top:0;right:0;width:11px;height:11px;background:#00C46A;border-radius:50%;border:2px solid #fff;box-shadow:0 0 4px rgba(0,196,106,0.5);"></div>
+      </div>
+    </div>
+    <!-- IA Bar -->
+    <div style="margin-top:14px;background:rgba(123,47,255,0.15);border-radius:14px;padding:11px 15px;display:flex;align-items:center;gap:10px;border:1px solid var(--border);cursor:pointer;" onclick="go('s-ia')">
+      <span style="font-size:16px;">✦</span>
+      <span style="color:rgba(255,255,255,0.8);font-size:14px;">Pergunte à IA do SERVIX...</span>
+      <span style="margin-left:auto;background:rgba(0,196,106,0.12);color:#009955;font-size:11px;padding:3px 9px;border-radius:10px;font-weight:600;border:1px solid rgba(0,196,106,0.25);">IA</span>
+    </div>
+    <div style="margin-top:10px;display:flex;align-items:center;gap:6px;">
+      <span style="font-size:14px;">📍</span>
+      <span style="font-size:13px;color:rgba(255,255,255,0.75);">Porto Franco, MA · <span style="color:#00FF88;">12 profissionais</span> próximos</span>
+    </div>
+  </div>
+  <div class="content">
+    <!-- CATEGORIAS -->
+    <div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;">
+      <div style="min-width:90px;background:var(--card);border-radius:16px;padding:14px 10px;text-align:center;border:2px solid var(--pu);flex-shrink:0;cursor:pointer;box-shadow:0 0 14px rgba(123,47,255,0.2);">
+        <div style="font-size:20px;margin-bottom:6px;">⚡</div>
+        <p style="font-size:12px;font-weight:600;color:var(--pu-mid);font-family:'Syne',sans-serif;">Elétrica</p>
+        <p style="font-size:11px;color:var(--text3);margin-top:2px;">4 próximos</p>
+      </div>
+      <div style="min-width:90px;background:var(--card);border-radius:16px;padding:14px 10px;text-align:center;border:1px solid var(--border);flex-shrink:0;cursor:pointer;">
+        <div style="font-size:20px;margin-bottom:6px;">💧</div>
+        <p style="font-size:12px;font-weight:600;color:var(--text);font-family:'Syne',sans-serif;">Hidráulica</p>
+        <p style="font-size:11px;color:var(--text3);margin-top:2px;">3 próximos</p>
+      </div>
+      <div style="min-width:90px;background:var(--card);border-radius:16px;padding:14px 10px;text-align:center;border:1px solid var(--border);flex-shrink:0;cursor:pointer;">
+        <div style="font-size:20px;margin-bottom:6px;">🎨</div>
+        <p style="font-size:12px;font-weight:600;color:var(--text);font-family:'Syne',sans-serif;">Pintura</p>
+        <p style="font-size:11px;color:var(--text3);margin-top:2px;">2 próximos</p>
+      </div>
+      <div style="min-width:90px;background:var(--card);border-radius:16px;padding:14px 10px;text-align:center;border:1px solid var(--border);flex-shrink:0;cursor:pointer;">
+        <div style="font-size:20px;margin-bottom:6px;">🔧</div>
+        <p style="font-size:12px;font-weight:600;color:var(--text);font-family:'Syne',sans-serif;">Mecânica</p>
+        <p style="font-size:11px;color:var(--text3);margin-top:2px;">3 próximos</p>
+      </div>
+    </div>
+
+    <!-- MAPA / PROFISSIONAIS -->
+    <div class="card">
+      <p style="font-size:11px;font-weight:600;color:var(--text2);margin-bottom:10px;letter-spacing:1px;text-transform:uppercase;">Profissionais próximos</p>
+      <div class="map-fake" style="margin-bottom:14px;">
+        <svg viewBox="0 0 340 170" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
+          <rect width="340" height="170" fill="#EDE8FF"/>
+          <line x1="0" y1="57" x2="340" y2="57" stroke="#C4B8F0" stroke-width="0.5"/>
+          <line x1="0" y1="113" x2="340" y2="113" stroke="#C4B8F0" stroke-width="0.5"/>
+          <line x1="85" y1="0" x2="85" y2="170" stroke="#C4B8F0" stroke-width="0.5"/>
+          <line x1="170" y1="0" x2="170" y2="170" stroke="#C4B8F0" stroke-width="0.5"/>
+          <line x1="255" y1="0" x2="255" y2="170" stroke="#C4B8F0" stroke-width="0.5"/>
+          <circle cx="170" cy="85" r="30" fill="rgba(123,47,255,0.12)" stroke="#7B2FFF" stroke-width="1" stroke-dasharray="3,3"/>
+          <circle cx="170" cy="85" r="11" fill="#7B2FFF"/>
+          <circle cx="170" cy="85" r="5" fill="#009955"/>
+          <text x="170" y="73" text-anchor="middle" fill="rgba(0,153,85,0.8)" font-size="8">Você</text>
+          <circle cx="108" cy="46" r="15" fill="rgba(0,196,106,0.12)" stroke="#00C46A" stroke-width="1.5"/>
+          <text x="108" y="50" text-anchor="middle" fill="#009955" font-size="9" font-weight="bold">JC</text>
+          <text x="108" y="68" text-anchor="middle" fill="rgba(0,153,85,0.7)" font-size="7">0.8km</text>
+          <circle cx="238" cy="40" r="15" fill="rgba(123,47,255,0.15)" stroke="#7B2FFF" stroke-width="1.5"/>
+          <text x="238" y="44" text-anchor="middle" fill="#7B2FFF" font-size="9" font-weight="bold">MR</text>
+          <text x="238" y="62" text-anchor="middle" fill="rgba(90,31,204,0.6)" font-size="7">1.4km</text>
+          <circle cx="272" cy="128" r="15" fill="rgba(0,196,106,0.1)" stroke="#00C46A" stroke-width="1.5"/>
+          <text x="272" y="132" text-anchor="middle" fill="#009955" font-size="9" font-weight="bold">PS</text>
+          <text x="272" y="150" text-anchor="middle" fill="rgba(0,153,85,0.6)" font-size="7">2.1km</text>
+        </svg>
+      </div>
+      <!-- PRO LIST -->
+      <div style="display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--border);cursor:pointer;" onclick="go('s-pro')">
+        <div style="position:relative;"><div class="av av-ng" style="width:42px;height:42px;font-size:13px;font-family:'Syne',sans-serif;font-weight:700;">JC</div><div class="online-dot"></div></div>
+        <div style="flex:1;"><p style="font-weight:600;font-size:14px;color:var(--text);font-family:'Syne',sans-serif;">José Carlos</p><p style="font-size:12px;color:var(--text2);">Eletricista · 0.8 km</p></div>
+        <div style="text-align:right;"><span class="stars">★ 4.9</span><p style="font-size:12px;color:var(--ng);margin-top:2px;font-weight:600;">R$ 80/h</p></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding-top:12px;cursor:pointer;" onclick="go('s-pro')">
+        <div style="position:relative;"><div class="av av-pu" style="width:42px;height:42px;font-size:13px;font-family:'Syne',sans-serif;font-weight:700;">MR</div><div class="online-dot"></div></div>
+        <div style="flex:1;"><p style="font-weight:600;font-size:14px;color:var(--text);font-family:'Syne',sans-serif;">Marcos Rocha</p><p style="font-size:12px;color:var(--text2);">Pintor · 1.4 km</p></div>
+        <div style="text-align:right;"><span class="stars">★ 4.7</span><p style="font-size:12px;color:var(--ng);margin-top:2px;font-weight:600;">R$ 70/h</p></div>
+      </div>
+    </div>
+    <button class="btn-green btn-main" onclick="go('s-ia')">✦ Pedir com ajuda da IA</button>
+  </div>
+  <div class="nav">
+    <button class="ni on"><span class="ni-i">🏠</span><span class="ni-l">Início</span></button>
+    <button class="ni" onclick="go('s-mapa')"><span class="ni-i">📍</span><span class="ni-l">Mapa</span></button>
+    <button class="ni" onclick="go('s-ia')"><span class="ni-i">✦</span><span class="ni-l">IA</span></button>
+    <button class="ni" onclick="go('s-chat')"><span class="ni-i">💬</span><span class="ni-l">Chat</span></button>
+    <button class="ni" onclick="go('s-pay')"><span class="ni-i">💳</span><span class="ni-l">Pagamentos</span></button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ IA ═══ -->
+<div class="screen" id="s-ia" style="background:#F7F5FF;">
+  <div class="hdr-grad">
+    <div class="hdr-row">
+      <button class="back-btn" onclick="go('s-home')">←</button>
+      <div style="width:36px;height:36px;background:rgba(0,255,136,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;border:1px solid rgba(0,196,106,0.25);">✦</div>
+      <div><p style="color:#fff;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;">SERVIX IA</p><p style="color:rgba(255,255,255,0.7);font-size:12px;margin-top:2px;">Assistente inteligente</p></div>
+    </div>
+  </div>
+  <div style="flex:1;padding:16px;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:10px;overflow-y:auto;" id="ia-box">
+    <div class="mi">Olá! Sou a IA do SERVIX. Me conta o que você precisa e vou indicar os melhores profissionais disponíveis perto de você. ✦</div>
+    <p style="font-size:11px;color:var(--text3);">Agora</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+      <button class="chip on" onclick="qk(this,'Preciso de um eletricista')">⚡ Eletricista</button>
+      <button class="chip" onclick="qk(this,'Preciso de um encanador')">💧 Encanador</button>
+      <button class="chip" onclick="qk(this,'Preciso de um pintor')">🎨 Pintor</button>
+      <button class="chip" onclick="qk(this,'Preciso de um mecânico')">🔧 Mecânico</button>
+    </div>
+  </div>
+  <div style="padding:12px 16px;border-top:1px solid var(--border);background:#fff;display:flex;gap:10px;align-items:center;">
+    <input class="inp" id="ia-in" placeholder="Descreva o que precisa..." style="flex:1;" onkeydown="if(event.key==='Enter')sndIA()">
+    <button style="width:42px;height:42px;background:#00C46A;border:none;border-radius:12px;cursor:pointer;font-size:18px;color:#fff;flex-shrink:0;box-shadow:0 2px 10px rgba(0,196,106,0.3);font-weight:700;" onclick="sndIA()">↑</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ MAPA ═══ -->
+<div class="screen" id="s-mapa" style="background:#F7F5FF;">
+  <div class="hdr-grad">
+    <div class="hdr-row">
+      <button class="back-btn" onclick="go('s-home')">←</button>
+      <p style="color:#fff;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;">Profissionais próximos</p>
+      <span style="margin-left:auto;" class="badge badge-ng">📍 Porto Franco</span>
+    </div>
+  </div>
+  <div class="content">
+    <div style="background:linear-gradient(135deg,#0D0822,#130B2B);border-radius:20px;height:240px;position:relative;overflow:hidden;border:1px solid var(--border);">
+      <svg viewBox="0 0 350 240" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
+        <rect width="350" height="240" fill="#EDE8FF"/>
+        <line x1="0" y1="80" x2="350" y2="80" stroke="#C4B8F0" stroke-width="1"/>
+        <line x1="0" y1="160" x2="350" y2="160" stroke="#C4B8F0" stroke-width="1"/>
+        <line x1="88" y1="0" x2="88" y2="240" stroke="#C4B8F0" stroke-width="1"/>
+        <line x1="175" y1="0" x2="175" y2="240" stroke="#C4B8F0" stroke-width="1"/>
+        <line x1="262" y1="0" x2="262" y2="240" stroke="#C4B8F0" stroke-width="1"/>
+        <rect x="20" y="20" width="55" height="38" rx="6" fill="#D0C8EE"/>
+        <rect x="115" y="15" width="48" height="46" rx="6" fill="#D0C8EE"/>
+        <rect x="205" y="165" width="65" height="48" rx="6" fill="#D0C8EE"/>
+        <rect x="22" y="165" width="52" height="55" rx="6" fill="#D0C8EE"/>
+        <circle cx="175" cy="120" r="35" fill="rgba(123,47,255,0.08)" stroke="#7B2FFF" stroke-width="1" stroke-dasharray="4,3"/>
+        <circle cx="175" cy="120" r="65" fill="rgba(0,255,136,0.03)" stroke="rgba(0,255,136,0.2)" stroke-width="0.8" stroke-dasharray="3,4"/>
+        <circle cx="175" cy="120" r="13" fill="#7B2FFF"/>
+        <circle cx="175" cy="120" r="6" fill="#009955"/>
+        <text x="175" y="108" text-anchor="middle" fill="rgba(0,153,85,0.8)" font-size="8">Você</text>
+        <circle cx="108" cy="70" r="18" fill="rgba(0,196,106,0.1)" stroke="#00C46A" stroke-width="2"/>
+        <text x="108" y="74" text-anchor="middle" fill="#009955" font-size="9" font-weight="bold">JC</text>
+        <text x="108" y="96" text-anchor="middle" fill="rgba(0,153,85,0.7)" font-size="8">0.8km</text>
+        <circle cx="242" cy="60" r="18" fill="rgba(123,47,255,0.12)" stroke="#7B2FFF" stroke-width="2"/>
+        <text x="242" y="64" text-anchor="middle" fill="#7B2FFF" font-size="9" font-weight="bold">MR</text>
+        <text x="242" y="86" text-anchor="middle" fill="rgba(90,31,204,0.6)" font-size="8">1.4km</text>
+        <circle cx="280" cy="185" r="18" fill="rgba(0,196,106,0.08)" stroke="#00C46A" stroke-width="2"/>
+        <text x="280" y="189" text-anchor="middle" fill="#009955" font-size="9" font-weight="bold">PS</text>
+        <text x="280" y="211" text-anchor="middle" fill="rgba(0,153,85,0.6)" font-size="8">2.1km</text>
+        <circle cx="72" cy="188" r="18" fill="rgba(123,47,255,0.08)" stroke="#7B2FFF" stroke-width="1.5"/>
+        <text x="72" y="192" text-anchor="middle" fill="#7B2FFF" font-size="9" font-weight="bold">RL</text>
+        <text x="72" y="214" text-anchor="middle" fill="rgba(90,31,204,0.5)" font-size="8">2.8km</text>
+      </svg>
+    </div>
+    <div class="card" style="display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:0;">
+      <div style="display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--border);cursor:pointer;" onclick="go('s-pro')">
+        <div style="position:relative;"><div class="av av-ng" style="width:40px;height:40px;font-size:13px;font-family:'Syne',sans-serif;font-weight:700;">JC</div><div class="online-dot"></div></div>
+        <div style="flex:1;"><p style="font-weight:600;font-size:14px;color:var(--text);">José Carlos · <span style="color:var(--ng);">0.8 km</span></p><p style="font-size:12px;color:var(--text2);">Eletricista · Disponível agora</p></div>
+        <button class="btn-main" style="width:auto;padding:7px 14px;font-size:12px;" onclick="go('s-pro')">Ver</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer;" onclick="go('s-pro')">
+        <div style="position:relative;"><div class="av av-pu" style="width:40px;height:40px;font-size:13px;font-family:'Syne',sans-serif;font-weight:700;">MR</div><div class="online-dot"></div></div>
+        <div style="flex:1;"><p style="font-weight:600;font-size:14px;color:var(--text);">Marcos Rocha · <span style="color:var(--ng);">1.4 km</span></p><p style="font-size:12px;color:var(--text2);">Pintor · Amanhã cedo</p></div>
+        <button class="btn-main" style="width:auto;padding:7px 14px;font-size:12px;" onclick="go('s-pro')">Ver</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding-top:12px;">
+        <div class="av av-ng" style="width:40px;height:40px;font-size:13px;font-family:'Syne',sans-serif;font-weight:700;">PS</div>
+        <div style="flex:1;"><p style="font-weight:600;font-size:14px;color:var(--text);">Paulo Santos · <span style="color:var(--ng);">2.1 km</span></p><p style="font-size:12px;color:var(--text2);">Pedreiro · Disponível Sex</p></div>
+        <button class="btn-ghost" style="width:auto;padding:7px 14px;font-size:12px;">Ver</button>
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="ni" onclick="go('s-home')"><span class="ni-i">🏠</span><span class="ni-l">Início</span></button>
+    <button class="ni on"><span class="ni-i">📍</span><span class="ni-l">Mapa</span></button>
+    <button class="ni" onclick="go('s-ia')"><span class="ni-i">✦</span><span class="ni-l">IA</span></button>
+    <button class="ni" onclick="go('s-chat')"><span class="ni-i">💬</span><span class="ni-l">Chat</span></button>
+    <button class="ni" onclick="go('s-pay')"><span class="ni-i">💳</span><span class="ni-l">Pagamentos</span></button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ PRO ═══ -->
+<div class="screen" id="s-pro" style="background:#F7F5FF;">
+  <div class="hdr-grad" style="padding-bottom:20px;">
+    <button class="back-btn" onclick="go('s-home')" style="margin-bottom:14px;">←</button>
+    <div class="row">
+      <div style="position:relative;">
+        <div class="av av-ng" style="width:60px;height:60px;font-size:20px;font-family:'Syne',sans-serif;font-weight:800;">JC</div>
+        <div class="online-dot" style="width:13px;height:13px;border-width:2.5px;"></div>
+      </div>
+      <div>
+        <p style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:#fff;">José Carlos Silva</p>
+        <p style="font-size:13px;color:rgba(255,255,255,0.75);">Eletricista Certificado</p>
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <span class="badge badge-ng">★ 4.9</span>
+          <span class="badge badge-ng" style="color:var(--ng);">Online</span>
+          <span class="badge badge-pu">0.8 km</span>
+          <span class="badge badge-ng">🛡️ Verificado</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="content">
+    <div style="display:flex;gap:10px;">
+      <div style="flex:1;background:var(--card);border-radius:14px;padding:12px;text-align:center;border:1px solid var(--border);"><p style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--ng);">94</p><p style="font-size:11px;color:var(--text2);margin-top:2px;">avaliações</p></div>
+      <div style="flex:1;background:var(--card);border-radius:14px;padding:12px;text-align:center;border:1px solid var(--border);"><p style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--ng);">8</p><p style="font-size:11px;color:var(--text2);margin-top:2px;">anos exp.</p></div>
+      <div style="flex:1;background:var(--card);border-radius:14px;padding:12px;text-align:center;border:1px solid var(--border);"><p style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--ng);">R$80</p><p style="font-size:11px;color:var(--text2);margin-top:2px;">por hora</p></div>
+    </div>
+    <div class="ai-card">
+      <div class="row" style="margin-bottom:8px;"><span style="font-size:16px;">✦</span><p style="font-size:13px;font-weight:700;color:var(--ng);font-family:'Syne',sans-serif;">Recomendado pela IA</p></div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.5;">Com base na sua localização e histórico, José Carlos é o mais indicado para seu serviço elétrico.</p>
+    </div>
+    <div class="verified-banner">
+      <span style="font-size:18px;">🛡️</span>
+      <div>
+        <p style="font-size:13px;font-weight:700;color:var(--ng);">Profissional verificado</p>
+        <p style="font-size:12px;color:var(--text2);margin-top:2px;">Identidade, CPF e certificado validados</p>
+      </div>
+    </div>
+    <div class="card">
+      <p style="font-size:11px;font-weight:600;color:var(--text2);margin-bottom:10px;letter-spacing:.8px;">AVALIAÇÕES RECENTES</p>
+      <div><div class="row-bw"><span style="font-weight:600;font-size:14px;color:var(--text);">Fernanda M.</span><span class="stars">★★★★★</span></div><p style="font-size:13px;color:var(--text2);margin-top:4px;">Muito atencioso e rápido!</p></div>
+      <div class="divider" style="margin:10px 0;"></div>
+      <div><div class="row-bw"><span style="font-weight:600;font-size:14px;color:var(--text);">Bruno A.</span><span class="stars">★★★★★</span></div><p style="font-size:13px;color:var(--text2);margin-top:4px;">Chegou no horário, resolveu tudo.</p></div>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn-ghost" style="flex:1;" onclick="go('s-chat')">💬 Chat</button>
+      <button class="btn-green btn-main" style="flex:1;" onclick="go('s-pay')">Contratar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ CHAT ═══ -->
+<div class="screen" id="s-chat" style="background:#F7F5FF;">
+  <div class="hdr-grad">
+    <div class="hdr-row">
+      <button class="back-btn" onclick="go('s-home')">←</button>
+      <div class="av av-ng" style="width:36px;height:36px;font-size:13px;font-family:'Syne',sans-serif;font-weight:700;">JC</div>
+      <div><p style="color:#fff;font-weight:600;font-size:15px;font-family:'Syne',sans-serif;">José Carlos</p><p style="color:var(--ng);font-size:12px;">● Online agora</p></div>
+      <span style="margin-left:auto;" class="badge badge-ng">🛡️ Verificado</span>
+    </div>
+  </div>
+  <div style="flex:1;padding:16px;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:8px;overflow-y:auto;">
+    <div class="mi">Olá! Vi sua solicitação. Posso ir hoje à tarde.</div>
+    <p style="font-size:11px;color:var(--text3);">14:10</p>
+    <div class="mo">Oi! Quanto tempo leva?</div>
+    <p style="font-size:11px;color:var(--text3);text-align:right;">14:15</p>
+    <div class="mi">Umas 2h para 3 tomadas + disjuntor. Material por sua conta.</div>
+    <p style="font-size:11px;color:var(--text3);">14:28</p>
+    <div class="mo">Pode ser amanhã às 9h?</div>
+    <p style="font-size:11px;color:var(--text3);text-align:right;">14:30</p>
+    <div class="mi">Amanhã às 9h combina!</div>
+    <p style="font-size:11px;color:var(--text3);">14:32</p>
+    <div style="background:rgba(0,255,136,0.06);border-radius:16px;padding:14px;border:1px solid rgba(0,255,136,0.2);text-align:center;">
+      <p style="font-size:13px;font-weight:700;color:var(--ng);font-family:'Syne',sans-serif;">Proposta: R$ 180,00</p>
+      <button class="btn-green btn-main" style="margin-top:10px;padding:10px;" onclick="go('s-pay')">Aceitar e pagar</button>
+    </div>
+  </div>
+  <div style="padding:10px 16px;border-top:1px solid var(--border);background:#fff;display:flex;gap:10px;align-items:center;">
+    <input class="inp" placeholder="Digite uma mensagem..." style="flex:1;">
+    <button style="width:42px;height:42px;background:#00C46A;border:none;border-radius:12px;cursor:pointer;font-size:18px;color:#fff;flex-shrink:0;font-weight:700;">↑</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ PAY ═══ -->
+<div class="screen" id="s-pay" style="background:#F7F5FF;">
+  <div class="hdr-grad">
+    <div class="hdr-row">
+      <button class="back-btn" onclick="go('s-home')">←</button>
+      <p style="color:#fff;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;">Pagamento seguro</p>
+    </div>
+  </div>
+  <div class="content">
+    <div class="pay-box">
+      <div class="row-bw">
+        <span style="color:rgba(255,255,255,0.8);font-size:13px;font-weight:500;">Instalação elétrica · José Carlos</span>
+        <span class="badge badge-ng">🔒 Protegido</span>
+      </div>
+      <p style="font-family:'Syne',sans-serif;font-size:38px;font-weight:800;color:#fff;margin-top:10px;">R$ 180,<span style="font-size:24px;">00</span></p>
+      <p style="font-size:12px;color:rgba(255,255,255,0.65);margin-top:4px;">Liberado só após confirmação de conclusão</p>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="chip on">Pix</button>
+      <button class="chip">Cartão</button>
+      <button class="chip">Boleto</button>
+    </div>
+    <div class="card">
+      <div class="row-bw" style="font-size:14px;margin-bottom:10px;"><span style="color:var(--text2);">Serviço</span><span style="color:var(--text);">R$ 180,00</span></div>
+      <div class="row-bw" style="font-size:14px;margin-bottom:10px;"><span style="color:var(--text2);">Taxa SERVIX (5%)</span><span style="color:var(--text);">R$ 9,00</span></div>
+      <div class="divider"></div>
+      <div class="row-bw" style="font-size:16px;font-weight:700;margin-top:10px;font-family:'Syne',sans-serif;"><span style="color:var(--text);">Total</span><span class="glow-ng">R$ 189,00</span></div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;font-size:12px;color:var(--text3);line-height:1.7;">🔒 Valor retido pela SERVIX até confirmação. Cancelamento 24h+ = reembolso integral. Disputas analisadas em 3 dias úteis.</div>
+    <button class="btn-green btn-main" onclick="go('s-done')">Confirmar e pagar R$ 189,00 ✓</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ DONE ═══ -->
+<div class="screen" id="s-done" style="background:linear-gradient(160deg,#5A1FCC,#7B2FFF);align-items:center;justify-content:center;padding:48px 24px;position:relative;">
+  <div style="position:absolute;top:30%;left:20%;width:150px;height:150px;background:radial-gradient(circle,rgba(0,255,136,0.1),transparent);border-radius:50%;pointer-events:none;"></div>
+  <div style="width:90px;height:90px;background:rgba(0,255,136,0.1);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:20px;border:2px solid rgba(0,255,136,0.4);font-size:36px;box-shadow:0 0 30px rgba(0,255,136,0.2);position:relative;z-index:1;">✓</div>
+  <p style="font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:#fff;text-align:center;margin-bottom:8px;position:relative;z-index:1;">Contratação<br>confirmada!</p>
+  <p style="font-size:14px;color:rgba(255,255,255,0.75);text-align:center;margin-bottom:32px;line-height:1.6;position:relative;z-index:1;">R$ 189,00 processado com segurança.</p>
+  <div style="width:100%;margin-bottom:20px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);border-radius:20px;padding:16px;position:relative;z-index:1;">
+    <div style="display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:14px;">
+      <div class="row">
+        <div style="width:24px;height:24px;border-radius:50%;background:rgba(0,196,106,0.3);border:1.5px solid #00FF88;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#00FF88;flex-shrink:0;">✓</div>
+        <span style="font-size:14px;color:#fff;font-weight:500;flex:1;">Pagamento confirmado</span>
+        <span style="background:rgba(0,196,106,0.25);color:#00FF88;border:1px solid rgba(0,255,136,0.4);font-size:11px;padding:4px 10px;border-radius:20px;font-weight:600;">OK</span>
+      </div>
+      <div style="height:1px;background:rgba(255,255,255,0.12);"></div>
+      <div class="row">
+        <div style="width:24px;height:24px;border-radius:50%;background:#7B2FFF;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;box-shadow:0 0 8px rgba(123,47,255,0.5);">2</div>
+        <span style="font-size:14px;color:#fff;font-weight:600;flex:1;">Aguardando profissional</span>
+      </div>
+      <div style="height:1px;background:rgba(255,255,255,0.12);"></div>
+      <div class="row">
+        <div style="width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:rgba(255,255,255,0.5);flex-shrink:0;">3</div>
+        <span style="font-size:14px;color:rgba(255,255,255,0.5);flex:1;">Serviço em andamento</span>
+      </div>
+      <div style="height:1px;background:rgba(255,255,255,0.12);"></div>
+      <div class="row">
+        <div style="width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:rgba(255,255,255,0.5);flex-shrink:0;">4</div>
+        <span style="font-size:14px;color:rgba(255,255,255,0.5);flex:1;">Pagamento liberado</span>
+      </div>
+    </div>
+    <div style="height:4px;background:rgba(255,255,255,0.15);border-radius:2px;overflow:hidden;margin-top:16px;">
+      <div style="width:35%;height:100%;background:linear-gradient(90deg,#7B2FFF,#00C46A);border-radius:2px;"></div>
+    </div>
+  </div>
+  <div style="display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:10px;width:100%;position:relative;z-index:1;">
+    <button class="btn-ghost" onclick="go('s-chat')">Abrir chat com José Carlos</button>
+    <button class="btn-main" onclick="go('s-home')">Voltar ao início</button>
+  </div>
+</div>
+
+</div><!-- /phone -->
+</div><!-- /phone-wrap -->
+
+<script>
+function go(id) {
+  var screens = document.querySelectorAll('.screen');
+  for (var i = 0; i < screens.length; i++) {
+    screens[i].classList.remove('active');
+  }
+  var target = document.getElementById(id);
+  if (target) {
+    target.classList.add('active');
+    // Scroll to top
+    target.scrollTop = 0;
+  }
+  // Trigger facial scan when entering that screen
+  if (id === 's-verif-facial2' && !scanStarted) {
+    scanStarted = true;
+    setTimeout(function(){ startScan(); }, 400);
+  }
+  if (id !== 's-verif-facial2') {
+    scanStarted = false;
+  }
+}
+
+// Profile selector
+function sp(p) {
+  var c1 = document.getElementById('pc-cli'), c2 = document.getElementById('pc-pro');
+  var k1 = document.getElementById('ck-cli'), k2 = document.getElementById('ck-pro');
+  var pa = document.getElementById('pro-area');
+  var dot = '<div style="width:8px;height:8px;background:#fff;border-radius:50%;"></div>';
+  if (p === 'c') {
+    c1.style.cssText = 'border:2px solid var(--pu);border-radius:20px;padding:18px;cursor:pointer;background:rgba(123,47,255,0.1);display:flex;align-items:center;gap:14px;transition:all .15s;';
+    c2.style.cssText = 'border:1px solid rgba(255,255,255,0.2);border-radius:20px;padding:18px;cursor:pointer;background:var(--card);display:flex;align-items:center;gap:14px;transition:all .15s;';
+    k1.style.cssText = 'width:22px;height:22px;border-radius:50%;background:var(--pu);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 10px rgba(123,47,255,0.5);'; k1.innerHTML = dot;
+    k2.style.cssText = 'width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,0.2);flex-shrink:0;'; k2.innerHTML = '';
+    pa.style.display = 'none';
+  } else {
+    c2.style.cssText = 'border:2px solid var(--ng);border-radius:20px;padding:18px;cursor:pointer;background:rgba(0,255,136,0.06);display:flex;align-items:center;gap:14px;transition:all .15s;';
+    c1.style.cssText = 'border:1px solid rgba(255,255,255,0.2);border-radius:20px;padding:18px;cursor:pointer;background:var(--card);display:flex;align-items:center;gap:14px;transition:all .15s;';
+    k2.style.cssText = 'width:22px;height:22px;border-radius:50%;background:var(--ng);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 10px rgba(0,255,136,0.4);'; k2.innerHTML = '<div style="width:8px;height:8px;background:#fff;border-radius:50%;"></div>';
+    k1.style.cssText = 'width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,0.2);flex-shrink:0;'; k1.innerHTML = '';
+    pa.style.display = 'block';
+    document.getElementById('verif-step-pro').style.display = 'flex';
+  }
+}
+
+// OTP
+function otm(el, i) {
+  var ins = document.querySelectorAll('#otp-wrap input');
+  if (el.value && i < ins.length - 1) ins[i + 1].focus();
+}
+
+// Facial scan animation
+// scan triggered from go() function
+function startScan() {
+  var prog = document.getElementById('scan-prog');
+  var txt = document.getElementById('scan-txt');
+  var steps = [
+    { id: 'sc1', label: 'Rosto detectado ✓', pct: '25%' },
+    { id: 'sc2', label: 'Prova de vida confirmada ✓', pct: '55%' },
+    { id: 'sc3', label: 'Documento comparado ✓', pct: '80%' },
+    { id: 'sc4', label: 'Biometria gerada ✓', pct: '100%' },
+  ];
+  var i = 0;
+  function next() {
+    if (i >= steps.length) {
+      setTimeout(function(){ go('s-verif-facial-ok'); }, 600);
+      return;
+    }
+    var s = steps[i];
+    var el = document.getElementById(s.id);
+    if (el) {
+      el.innerHTML = `<div style="width:18px;height:18px;background:rgba(0,255,136,0.15);border:1.5px solid var(--ng);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;color:var(--ng);">✓</div><span style="font-size:13px;color:#fff;">${s.label}</span>`;
+    }
+    if (prog) prog.style.width = s.pct;
+    if (txt) txt.textContent = s.label;
+    i++;
+    setTimeout(next, 900);
+  }
+  setTimeout(next, 300);
+}
+
+// iOS-compatible scan trigger via go() function
+var scanStarted = false;
+
+// Chip single-select (non-IA)
+var allChips = document.querySelectorAll('.chip'); for(var ci=0;ci<allChips.length;ci++){(function(c){
+  if(c.closest && c.closest('#ia-box')) return;
+  c.addEventListener('click', function () {
+    var p = this.closest ? this.closest('div') : this.parentNode;
+    if (!p) return;
+    var ch = p.querySelectorAll('.chip'); for(var j=0;j<ch.length;j++) ch[j].classList.remove('on');
+    this.classList.add('on');
+  });
+})(allChips[ci]);}
+
+// IA Chat
+var iaResps = [
+  { k: 'eletricista', r: 'Encontrei 3 eletricistas próximos em Porto Franco! O mais perto é José Carlos (0.8 km, ★4.9, R$80/h) — disponível hoje mesmo. Quer ver o perfil?' },
+  { k: 'encanador', r: 'Há 2 encanadores na sua área! Rafael Lima (1.2 km, ★4.8) disponível amanhã. Deseja mais detalhes?' },
+  { k: 'pintor', r: 'Marcos Rocha é pintor a 1.4 km, ★4.7 e R$70/h. Posso abrir o perfil?' },
+  { k: 'mecânico', r: 'Temos 3 mecânicos perto! Paulo Santos (2.1 km) tem ótimas avaliações. Abro o perfil?' },
+];
+function qk(btn, txt) {
+  var iachips = document.querySelectorAll('#ia-box .chip'); for(var ic=0;ic<iachips.length;ic++){iachips[ic].classList.remove('on');}
+  btn.classList.add('on');
+  addMsg(txt, true);
+  showTyping();
+  setTimeout(function() {
+    rmTyping();
+    var r = null; for(var ri=0;ri<iaResps.length;ri++){if(txt.toLowerCase().indexOf(iaResps[ri].k)>=0){r=iaResps[ri];break;}} if(!r) r={r:'Entendido! Buscando profissionais disponíveis perto de você...'};
+    addMsg(r.r, false);
+    var sug = document.createElement('div');
+    sug.style.cssText = 'background:rgba(0,196,106,0.06);border-radius:14px;padding:12px;border:1px solid rgba(0,196,106,0.2);margin-top:4px;';
+    var sugP = document.createElement('p');
+    sugP.style.cssText = 'font-size:12px;font-weight:700;color:#00A855;margin-bottom:8px;font-family:Syne,sans-serif;';
+    sugP.textContent = '📍 Ver no mapa';
+    var sugBtn = document.createElement('button');
+    sugBtn.style.cssText = 'background:#00C46A;color:#fff;border:none;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;width:100%;font-family:Syne,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;';
+    sugBtn.textContent = 'Abrir mapa de profissionais';
+    sugBtn.addEventListener('click', function() { go('s-mapa'); });
+    sug.appendChild(sugP);
+    sug.appendChild(sugBtn);
+    document.getElementById('ia-box').appendChild(sug);
+    scrl();
+  }, 1400);
+}
+function sndIA() {
+  var inp = document.getElementById('ia-in');
+  var t = inp.value.trim(); if (!t) return; inp.value = '';
+  addMsg(t, true); showTyping();
+  setTimeout(function() {
+    rmTyping();
+    var rs = ['Entendido! Procurando na sua região agora...', 'Encontrei ótimas opções! Filtrar por avaliação ou distância?', 'Posso indicar profissionais em até 3 km. Ver no mapa?'];
+    addMsg(rs[Math.floor(Math.random() * rs.length)], false);
+  }, 1200);
+}
+function addMsg(t, out) {
+  var b = document.getElementById('ia-box');
+  var d = document.createElement('div');
+  d.className = out ? 'mo' : 'mi'; d.textContent = t; b.appendChild(d); scrl();
+}
+function showTyping() {
+  var b = document.getElementById('ia-box');
+  var d = document.createElement('div');
+  d.id = 'typ'; d.className = 'typing-dots';
+  d.innerHTML = '<div class="tdot"></div><div class="tdot"></div><div class="tdot"></div>';
+  b.appendChild(d); scrl();
+}
+function rmTyping() { var t = document.getElementById('typ'); if (t) t.remove(); }
+function scrl() { var b = document.getElementById('ia-box'); b.scrollTop = b.scrollHeight; }
+</script>
+</body>
+</html>
